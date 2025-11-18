@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Farmasi 100 Soal</title>
+
+<!-- Font Poppins -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+    body {
+        font-family: 'Poppins', sans-serif;
+        background: #f5f7ff;
+        padding: 20px;
+        color: #333;
+    }
+    .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    h2 {
+        text-align: center;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+    .hidden { display: none; }
+
+    .question {
+        margin-bottom: 20px;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+    }
+
+    .options {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    label {
+        background: #eef2ff;
+        padding: 8px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.2s;
+        display: block;
+        font-size: 14px;
+    }
+    label:hover {
+        background: #dbe4ff;
+    }
+    input[type="radio"] {
+        margin-right: 6px;
+    }
+
+    button {
+        width: 100%;
+        padding: 12px;
+        background: #4a5cff;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        margin-top: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    button:hover {
+        background: #3b4be0;
+    }
+
+    .correct {
+        color: #16a34a;
+        font-weight: 600;
+    }
+    .wrong {
+        color: #dc2626;
+        font-weight: 600;
+    }
+    .answer-key {
+        color: #dc2626;
+        font-weight: 600;
+    }
+
+    .score-header {
+        text-align: center;
+        margin-bottom: 15px;
+    }
+
+    /* RESPONSIVE MODE */
+    @media (max-width: 600px) {
+        .container { padding: 15px; }
+        .options { grid-template-columns: 1fr; }
+        label { font-size: 13px; padding: 10px; }
+        h2 { font-size: 20px; }
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- INPUT NAMA -->
+    <div id="nameBox">
+        <h2>Masukkan Nama Peserta</h2>
+        <input id="nama" type="text" placeholder="Nama kamu..." 
+               style="width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;">
+        <button onclick="startQuiz()">Mulai Quiz</button>
+    </div>
+
+    <!-- QUIZ -->
+    <div id="quizBox" class="hidden"></div>
+
+    <!-- HASIL -->
+    <div id="resultBox" class="hidden"></div>
+
+</div>
+
+<script>
+
+let userName = "";
+
+// ==========================
+// 100 SOAL + KUNCI JAWABAN
+// ==========================
+
+const questions = [
+ {q:"Tablet lapisan tunggal memiliki ciri utama…", options:{A:"Tiga lapisan bahan aktif",B:"Dua lapisan obat",C:"Satu lapisan bahan aktif yang dikompresi bersama",D:"Tidak mengandung bahan aktif"}, answer:"C"},
+ {q:"Tablet lapisan ganda digunakan terutama untuk…", options:{A:"Menambah rasa",B:"Mengontrol pelepasan dua zat aktif berbeda",C:"Mengurangi kekerasan tablet",D:"Menghilangkan bau obat"}, answer:"B"},
+ {q:"Tablet salut enterik dirancang untuk…", options:{A:"Larut di lambung",B:"Larut di usus halus",C:"Larut di rongga mulut",D:"Larut dalam plasma darah"}, answer:"B"},
+ {q:"Fungsi lapisan enterik adalah…", options:{A:"Menambah rasa manis",B:"Melindungi zat aktif dari asam lambung",C:"Mengurangi bobot tablet",D:"Menurunkan pH usus"}, answer:"B"},
+ {q:"Tablet salut gula umumnya bertujuan untuk…", options:{A:"Mengurangi penyerapan obat",B:"Memberikan rasa manis dan menambah stabilitas",C:"Menghilangkan zat aktif",D:"Meningkatkan kekasaran permukaan"}, answer:"B"},
+ {q:"Tablet effervescent menghasilkan CO₂ karena reaksi antara…", options:{A:"Gula dan air",B:"Asam dan karbonat",C:"Alkohol dan basa",D:"Pati dan pewarna"}, answer:"B"},
+ {q:"Bahan asam paling umum pada tablet effervescent adalah…", options:{A:"Asam askorbat",B:"Asam sitrat",C:"Asam asetat",D:"Asam klorida"}, answer:"B"},
+ {q:"Sumber CO₂ pada efervesen yang memberikan pH 8,3 adalah…", options:{A:"Na₂CO₃",B:"CaCO₃",C:"NaHCO₃",D:"NaOH"}, answer:"C"},
+ {q:"Sumber CO₂ dengan pH 11,5 adalah…", options:{A:"Natrium karbonat",B:"Natrium bikarbonat",C:"Natrium fosfat",D:"Magnesium karbonat"}, answer:"A"},
+ {q:"Keunggulan tablet effervescent adalah…", options:{A:"Tidak sensitif kelembaban",B:"Penyerapan lambat",C:"Mudah larut & absorpsi cepat",D:"Tidak perlu dikemas rapat"}, answer:"C"},
+
+ {q:"Tablet orodispersible dapat larut dalam air liur dalam waktu…", options:{A:">5 menit",B:"1–3 menit",C:"<1 menit",D:"10 menit"}, answer:"C"},
+ {q:"Ciri utama tablet orodispersible adalah…", options:{A:"Tidak larut di mulut",B:"Harus dikunyah",C:"Porositas tinggi",D:"Mengandung lapisan enterik"}, answer:"C"},
+ {q:"Teknologi liofilisasi digunakan pada tablet…", options:{A:"Durasolv",B:"Orosolv",C:"Flashtab",D:"Zydis"}, answer:"D"},
+ {q:"Tablet yang dibentuk tanpa granulasi adalah…", options:{A:"Lyophilized",B:"Moulded",C:"Orosolv",D:"Enteric"}, answer:"B"},
+ {q:"Controlled Release memakai kinetika…", options:{A:"Orde 1",B:"Orde 0",C:"Orde 2",D:"AUC konstan"}, answer:"B"},
+ {q:"Sustained Release menggunakan kinetika…", options:{A:"Zero-order",B:"First-order",C:"Mixed-order",D:"Non-linear"}, answer:"B"},
+ {q:"Mekanisme diffusion-controlled terdiri dari…", options:{A:"Reservoir & matrix",B:"Osmotic & ion exchange",C:"Enteric & sugar",D:"Coated & chewable"}, answer:"A"},
+ {q:"Pada reservoir system, obat…", options:{A:"Bermatrix lipid",B:"Dilapisi membran semi-permeabel",C:"Dicampur tanpa pelapis",D:"Larut spontan"}, answer:"B"},
+ {q:"Osmotic-controlled release bekerja dengan…", options:{A:"Difusi murni",B:"Tekanan osmotik mendorong obat keluar",C:"Degradasi enzimatik",D:"Ikatan ionik"}, answer:"B"},
+ {q:"Pada ion-exchange system, obat dilepas karena…", options:{A:"Penguapan",B:"Pertukaran ion dengan GI fluid",C:"Pemanasan",D:"Penekanan mekanik"}, answer:"B"},
+
+ {q:"Rute pemberian obat oral terjadi melalui fase…", options:{A:"Mulut → lambung → darah",B:"Hidung → hati → ginjal",C:"Kulit → vena",D:"Paru → otot"}, answer:"A"},
+ {q:"Keuntungan rute oral adalah…", options:{A:"Paling cepat",B:"Tidak mengalami first pass",C:"Mudah & aman",D:"Tidak menyebabkan iritasi"}, answer:"C"},
+ {q:"Kekurangan rute oral adalah…", options:{A:"Cepat bekerja",B:"Tidak nyaman",C:"Tidak cocok untuk obat yang rusak oleh asam lambung",D:"Tidak perlu ditelan"}, answer:"C"},
+ {q:"Rute parenteral yang paling cepat adalah…", options:{A:"IM",B:"IV",C:"SC",D:"ID"}, answer:"B"},
+ {q:"Subkutan disuntikan pada…", options:{A:"Permukaan kulit",B:"Rongga mulut",C:"Jaringan di bawah kulit",D:"Jaringan otot"}, answer:"C"},
+ {q:"Obat inhalasi bekerja pada…", options:{A:"Hati",B:"Paru",C:"Rongga perut",D:"Ginjal"}, answer:"B"},
+ {q:"Patch digunakan pada rute…", options:{A:"Oral",B:"Topikal",C:"Rectal",D:"Parenteral"}, answer:"B"},
+ {q:"Keuntungan transdermal adalah…", options:{A:"Mengalami first pass",B:"Tidak cocok untuk semua obat",C:"Nyaman dan pelepasan terkendali",D:"Tidak bisa digunakan lama"}, answer:"C"},
+ {q:"Evaluasi tablet: uji friabilitas digunakan menilai…", options:{A:"Waktu alir",B:"Ketahanan tablet terhadap guncangan",C:"Waktu hancur",D:"Kekerasan"}, answer:"B"},
+ {q:"Evaluasi kekerasan tablet bertujuan…", options:{A:"Melihat kestabilan kimia",B:"Melihat ketahanan terhadap tekanan",C:"Menilai rasa",D:"Menilai warna"}, answer:"B"},
+
+ {q:"Uji disolusi bertujuan…", options:{A:"Menilai warna",B:"Menilai kandungan zat aktif",C:"Melihat pelepasan obat ke medium",D:"Menilai bau"}, answer:"C"},
+ {q:"Uji waktu alir dilakukan pada…", options:{A:"Tablet",B:"Granul",C:"Larutan",D:"Emulsi"}, answer:"B"},
+ {q:"Komponen efervesen harus…", options:{A:"Higroskopis tinggi",B:"Tidak larut air",C:"Larut air",D:"Menahan CO₂"}, answer:"C"},
+ {q:"Lubrikan efervesen harus…", options:{A:"Tidak larut air",B:"Larut air",C:"Mengandung minyak",D:"Mengandung gula"}, answer:"B"},
+ {q:"Sifat wajib zat aktif efervesen adalah…", options:{A:"Tidak larut air",B:"Larut cepat dalam air",C:"Tidak stabil suhu rendah",D:"Menahan tekanan"}, answer:"B"},
+ {q:"Bahan pengikat terbaik untuk effervescent adalah…", options:{A:"Starch",B:"PVP",C:"Mg stearat",D:"Talc"}, answer:"B"},
+ {q:"Granul effervescent harus dibuat dengan kelembaban…", options:{A:"Tinggi",B:"Sedang",C:"Rendah",D:"Sangat tinggi"}, answer:"C"},
+ {q:"Granulasi basah metode reaktif memakai…", options:{A:"Alkohol",B:"Air",C:"Uap",D:"Minyak"}, answer:"B"},
+ {q:"Granulasi dengan cairan non-reaktif memakai…", options:{A:"Air",B:"Etanol / isopropanol",C:"Gliserol",D:"Minyak"}, answer:"B"},
+ {q:"Keuntungan effervescent untuk pasien lansia adalah…", options:{A:"Tidak larut air",B:"Lebih mudah ditelan & diserap",C:"Lebih pahit",D:"Lebih keras"}, answer:"B"},
+
+ {q:"ODT cocok untuk…", options:{A:"Pasien dengan alergi kulit",B:"Pasien sulit menelan",C:"Pasien butuh pelepasan lambat",D:"Obat suntik"}, answer:"B"},
+ {q:"Dispersi spontan membutuhkan…", options:{A:"Bantuan mekanis besar",B:"Disintegrasi spontan tanpa bantuan",C:"Pemanasan",D:"Kompresi ulang"}, answer:"B"},
+ {q:"Flashtab memiliki waktu disintegrasi…", options:{A:">10 menit",B:"5 menit",C:"<1 menit",D:"2 menit"}, answer:"C"},
+ {q:"Tablet chewable harus…", options:{A:"Larut air",B:"Dapat dikunyah",C:"Tidak memiliki rasa",D:"Lebih keras"}, answer:"B"},
+ {q:"Tablet sublingual bekerja melalui…", options:{A:"Penyerapan lambung",B:"Penyerapan mukosa bawah lidah",C:"Penyerapan usus besar",D:"Penyerapan kulit"}, answer:"B"},
+ {q:"Controlled Release memungkinkan…", options:{A:"Dosis lebih sering",B:"Kadar obat stabil lebih lama",C:"Absorpsi lebih cepat",D:"Rasa lebih enak"}, answer:"B"},
+ {q:"Sustained Release memiliki pelepasan…", options:{A:"Kontinu konstan",B:"Bertahap menurun",C:"Meledak di awal",D:"Tidak teratur"}, answer:"B"},
+ {q:"Matriks polimer pada diffusion-controlled berfungsi…", options:{A:"Menghambat masuk cairan",B:"Mengontrol difusi obat",C:"Melindungi dari panas",D:"Menghilangkan rasa"}, answer:"B"},
+ {q:"Keuntungan sistem osmotic release adalah…", options:{A:"Tidak terkontrol",B:"Melepas obat konstan",C:"Tidak stabil",D:"Perlu dikunyah"}, answer:"B"},
+ {q:"Ion exchange cocok untuk obat…", options:{A:"Stabil panas",B:"Bereaksi dengan ion GI",C:"Tidak larut air",D:"Tidak stabil pH tinggi"}, answer:"B"},
+
+ {q:"Keuntungan rute inhalasi adalah…", options:{A:"Menghindari paru-paru",B:"Onset cepat",C:"Menurunkan oksigen",D:"Menghambat absorpsi"}, answer:"B"},
+ {q:"Nebulizer bekerja dengan cara…", options:{A:"Menguapkan obat menjadi uap panas",B:"Mengubah cairan menjadi kabut halus",C:"Mendinginkan obat",D:"Menjadikan obat padat"}, answer:"B"},
+ {q:"Rute topikal cocok untuk obat dengan target…", options:{A:"Paru",B:"Otot",C:"Kulit",D:"Usus"}, answer:"C"},
+ {q:"Salep cocok digunakan pada…", options:{A:"Luka yang sangat basah",B:"Kulit kering",C:"Rongga mulut",D:"Lambung"}, answer:"B"},
+ {q:"Krim lebih cocok untuk…", options:{A:"Kulit berminyak / lembap",B:"Kulit kering",C:"Rambut",D:"Sediaan injeksi"}, answer:"A"},
+ {q:"Lotion memiliki karakteristik…", options:{A:"Sangat kental",B:"Lebih encer dari krim",C:"Tidak mengandung air",D:"Tidak dapat diserap kulit"}, answer:"B"},
+ {q:"Patch transdermal bekerja dengan mekanisme…", options:{A:"Menyuntikkan obat secara otomatis",B:"Pelepasan obat perlahan dan stabil lewat kulit",C:"Menguapkan obat langsung",D:"Menurunkan suhu tubuh"}, answer:"B"},
+ {q:"Syarat obat transdermal: kecuali…", options:{A:"Poten dosis kecil",B:"Stabil pada suhu tubuh",C:"Molekul besar & tidak lipofilik",D:"Menembus kulit"}, answer:"C"},
+ {q:"Tablet dispersible harus…", options:{A:"Dikeluarkan lewat rektal",B:"Dispersi dalam air sebelum diminum",C:"Ditelan utuh",D:"Dicampur minyak"}, answer:"B"},
+ {q:"ODT berbeda dengan dispersible karena…", options:{A:"ODT larut di air",B:"ODT larut di mulut tanpa air",C:"ODT tidak boleh dipatahkan",D:"ODT diberikan secara injeksi"}, answer:"B"},
+
+ {q:"Metode liofilisasi menghasilkan tablet yang…", options:{A:"Sangat padat",B:"Berpori dan mudah hancur",C:"Tidak larut",D:"Sangat keras"}, answer:"B"},
+ {q:"Keuntungan sistem Zydis® adalah…", options:{A:"Larut sangat lambat",B:"Stabil terhadap kelembaban",C:"Disintegrasi paling cepat",D:"Tidak cocok untuk anak"}, answer:"C"},
+ {q:"Durasolv® dicetak dengan…", options:{A:"Liofilisasi",B:"Cetak langsung",C:"Kompresi suhu tinggi",D:"Ion-exchange"}, answer:"B"},
+ {q:"Orosolv® memiliki kelebihan…", options:{A:"Tidak memakai effervescent",B:"Mengandung komponen effervescent untuk percepat disintegrasi",C:"Tidak perlu dikemas rapat",D:"Dibuat dengan reaktif air"}, answer:"B"},
+ {q:"Flashtab® dikembangkan dengan…", options:{A:"Polimer cross-linked yang cepat larut",B:"Membran enterik",C:"Lapisan gula",D:"Ion resin"}, answer:"A"},
+ {q:"Sustained release bertujuan agar…", options:{A:"Obat cepat habis dari tubuh",B:"Kadar obat stabil lebih lama",C:"Penyerapannya tidak terjadi",D:"Dosis lebih sering"}, answer:"B"},
+ {q:"Kekurangan SR adalah…", options:{A:"Lebih sering diminum",B:"Risiko dose dumping",C:"Tidak nyaman",D:"Tidak ada efek samping"}, answer:"B"},
+ {q:"Controlled Release menggunakan teknologi…", options:{A:"Ledakan obat",B:"Pelepasan konstan",C:"Pelepasan sangat cepat",D:"Peningkatan disintegrasi"}, answer:"B"},
+ {q:"Pada matrix CR, pelepasan obat terjadi karena…", options:{A:"Pembekuan",B:"Difusi melewati matriks",C:"Evaporasi",D:"Sublimasi"}, answer:"B"},
+ {q:"Kelemahan matrix system adalah…", options:{A:"Mudah diserap",B:"Pelepasan dipengaruhi kondisi GI",C:"Tidak bisa dibuat",D:"Tidak bisa larut"}, answer:"B"},
+
+ {q:"Ion exchange resin melepas obat ketika…", options:{A:"Tekanan meningkat",B:"Suhu turun",C:"Ion tubuh menggantikan obat",D:"Tablet dipotong"}, answer:"C"},
+ {q:"Osmotic pump memiliki komponen…", options:{A:"Lapisan gula",B:"Orifice kecil sebagai lubang pelepasan",C:"Lapisan gelatin",D:"Lapisan enterik"}, answer:"B"},
+ {q:"Kelebihan osmotic system: kecuali…", options:{A:"Zero-order release",B:"Tergantung pH tubuh",C:"Tidak terpengaruh lingkungan GI",D:"Relatif stabil"}, answer:"B"},
+ {q:"Granul effervescent harus dilakukan pada suhu…", options:{A:"Tinggi",B:"Sangat tinggi",C:"Rendah / dingin",D:"80°C"}, answer:"C"},
+ {q:"Jika granul effervescent lembab, akibatnya…", options:{A:"Stabilitas naik",B:"Reaksi effervescent terjadi prematur",C:"Tidak terjadi reaksi",D:"Warna lebih cerah"}, answer:"B"},
+ {q:"Bahan pengikat PVP dalam efervesen dilarutkan dalam…", options:{A:"Air",B:"Etanol / isopropanol",C:"Minyak",D:"Gas"}, answer:"B"},
+ {q:"Natrium benzoat digunakan sebagai…", options:{A:"Penstabil",B:"Lubrikan larut air",C:"Binder",D:"Pewarna"}, answer:"B"},
+ {q:"Zat aktif berdosis besar cocok untuk effervescent karena…", options:{A:"Pelepasan lambat",B:"Dapat memuat dosis hingga gram",C:"Tidak larut",D:"Tidak stabil"}, answer:"B"},
+ {q:"Zat aktif sensitif pH cocok dibuat effervescent karena…", options:{A:"Effervescent menaikkan pH larutan",B:"Effervescent mengasamkan larutan",C:"Effervescent menstabilkan asam lambung",D:"Effervescent tidak memiliki pengaruh"}, answer:"A"},
+ {q:"Proses granulasi kering: kecuali…", options:{A:"Slugging",B:"Kompaktor",C:"Wurster",D:"Tablet besar → digranulasi"}, answer:"C"},
+
+ {q:"Wurster digunakan pada…", options:{A:"Fluidisasi",B:"Kompresi",C:"Liofilisasi",D:"Slugging"}, answer:"A"},
+ {q:"Evaluasi granul mencakup…", options:{A:"Disolusi",B:"Waktu alir",C:"Stabilitas warna",D:"Rasa"}, answer:"B"},
+ {q:"Parameter yang menentukan kualitas granul: kecuali…", options:{A:"Ukuran partikel",B:"Bentuk partikel",C:"Granulometri",D:"Warna granul"}, answer:"D"},
+ {q:"Bahan effervescent harus anhidrat karena…", options:{A:"Supaya basah",B:"Supaya tidak bereaksi sebelum waktunya",C:"Supaya warna stabil",D:"Supaya keras"}, answer:"B"},
+ {q:"Zat aktif tidak larut air akan…", options:{A:"Memperlambat disintegrasi effervescent",B:"Mempercepat absorbsi",C:"Meningkatkan kecepatan larut",D:"Tidak mempengaruhi"}, answer:"A"},
+ {q:"Kelemahan effervescent: kecuali…", options:{A:"Sensitif lembab",B:"Biaya tinggi",C:"Stabilitas rendah",D:"Tidak bisa mengandung zat berdosis besar"}, answer:"D"},
+ {q:"First-pass metabolism terbesar terjadi pada…", options:{A:"Paru",B:"Hati",C:"Ginjal",D:"Kulit"}, answer:"B"},
+ {q:"Rute yang menghindari first-pass adalah…", options:{A:"Oral",B:"Sublingual",C:"Lambung",D:"Colon"}, answer:"B"},
+ {q:"Keuntungan tablet kunyah adalah…", options:{A:"Tidak perlu dikunyah",B:"Mudah dikonsumsi anak",C:"Tidak memiliki rasa",D:"Selalu keras"}, answer:"B"},
+ {q:"Kekurangan tablet kunyah adalah…", options:{A:"Perlu dikunyah",B:"Tidak bisa besar dosisnya",C:"Rasa tidak enak jika tidak diformulasi baik",D:"Tidak bisa dibuat warna"}, answer:"C"},
+
+ {q:"Tablet sublingual memberikan onset…", options:{A:"Lambat",B:"Sangat cepat",C:"Normal",D:"Tidak teratur"}, answer:"B"},
+ {q:"Tablet bukal ditempatkan pada…", options:{A:"Atas lidah",B:"Bawah lidah",C:"Pipi bagian dalam",D:"Belakang gigi"}, answer:"C"},
+ {q:"Kelebihan bukal dibanding oral adalah…", options:{A:"Mengalami first-pass",B:"Tidak mengalami first-pass",C:"Perlu air",D:"Diserap lambat"}, answer:"B"},
+ {q:"Syarat tablet ODT: kecuali…", options:{A:"Porositas tinggi",B:"Disintegrasi <1 menit",C:"Harus dikunyah",D:"Cocok untuk lansia"}, answer:"C"},
+ {q:"Tablet moulded memiliki kekurangan…", options:{A:"Sangat keras",B:"Rapuh",C:"Tidak larut",D:"Tidak dapat dicetak"}, answer:"B"},
+ {q:"Lyophilized ODT biasanya…", options:{A:"Paling cepat disintegrasi",B:"Paling keras",C:"Tidak mengandung pori",D:"Tahan panas"}, answer:"A"},
+ {q:"Tablet effervescent tidak boleh ditelan langsung karena…", options:{A:"Rasa pahit",B:"Belum bereaksi, berbahaya gasnya",C:"Sulit dikunyah",D:"Terlalu keras"}, answer:"B"},
+ {q:"Sumber oksigen pada effervescent adalah…", options:{A:"Natrium perborat",B:"Natrium fosfat",C:"Magnesium oksida",D:"Kalium iodida"}, answer:"A"},
+ {q:"Rute inhalasi digunakan untuk obat…", options:{A:"Penurun panas",B:"Anti asma",C:"Antibiotik oral",D:"Antasida"}, answer:"B"},
+ {q:"Rute pemberian obat dipilih berdasarkan: kecuali…", options:{A:"Tujuan terapi",B:"Sifat obat",C:"Kondisi pasien",D:"Warna obat"}, answer:"D"}
+];
+
+
+// ==========================
+// GENERATE QUIZ
+// ==========================
+
+function startQuiz(){
+    const nameInput = document.getElementById("nama");
+    userName = nameInput.value.trim();
+    if(userName === ""){
+        alert("Isi nama dulu ya 😊");
+        return;
+    }
+
+    document.getElementById("nameBox").classList.add("hidden");
+    const quizBox = document.getElementById("quizBox");
+    quizBox.classList.remove("hidden");
+
+    let html = `<h2>Quiz Farmasi - 100 Soal</h2>`;
+    questions.forEach((q, i) => {
+        html += `
+        <div class="question">
+            <b>${i+1}. ${q.q}</b>
+            <div class="options">
+                ${["A","B","C","D"].map(letter => `
+                    <label>
+                        <input type="radio" name="q${i}" value="${letter}">
+                        ${letter}. ${q.options[letter]}
+                    </label>
+                `).join("")}
+            </div>
+        </div>`;
+    });
+    html += `<button onclick="submitQuiz()">Selesai</button>`;
+    quizBox.innerHTML = html;
+}
+
+
+// ==========================
+// SUBMIT QUIZ
+// ==========================
+
+function submitQuiz(){
+    let score = 0;
+    let total = questions.length;
+    let reviewHTML = "";
+
+    questions.forEach((q, i) => {
+        const selected = document.querySelector(`input[name="q${i}"]:checked`);
+        const userAns = selected ? selected.value : "-";
+        const correct = q.answer;
+
+        if(userAns === correct){
+            score++;
+        }
+
+        const userText = userAns === "-" ? "-" : `${userAns}. ${q.options[userAns]}`;
+        const correctText = `${correct}. ${q.options[correct]}`;
+
+        reviewHTML += `
+            <p>
+                <b>${i+1}. ${q.q}</b><br>
+                Jawaban kamu: 
+                <span class="${userAns === correct ? 'correct' : 'wrong'}">${userText}</span><br>
+                Jawaban benar: 
+                <span class="answer-key">${correctText}</span>
+            </p>
+        `;
+    });
+
+    const nilai = Math.round((score / total) * 100);
+
+    document.getElementById("quizBox").classList.add("hidden");
+
+    document.getElementById("resultBox").innerHTML = `
+        <div class="score-header">
+            <h2>Hasil Quiz</h2>
+            <p>Nama: <b>${userName}</b></p>
+            <p>Benar: <b>${score}</b> dari ${total} soal</p>
+            <p>Nilai: <b>${nilai}</b></p>
+            <hr>
+        </div>
+
+        <h3>Review Jawaban</h3>
+        <div class="result-box">
+            ${reviewHTML}
+        </div>
+    `;
+
+    document.getElementById("resultBox").classList.remove("hidden");
+}
+</script>
+
+</body>
+</html>
